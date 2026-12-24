@@ -654,6 +654,8 @@ function renderFree() {
   $('c-waiver').closest('label').hidden = free;
   document.querySelectorAll('.pay-only').forEach((x) => { x.hidden = free; });
   $('gift-info').hidden = !gift;
+  $('gift-name').textContent = gift;
+  $('gift-top').hidden = free || isEdit;
   if (free && !isEdit) $('publish-btn').textContent = 'Publier gratuitement';
   if (LAUNCH) {
     $('free-info').hidden = false;
@@ -671,22 +673,26 @@ async function applyGift(raw) {
   gift = code;
   try { localStorage.setItem(GIFT_KEY, code); } catch { /* stockage indisponible */ }
   renderFree();
+  if (!$('publish-dialog').open) notice(`Code ${code} activé : ta page est offerte, toutes options comprises.`, 'ok');
 }
 
 function forgetGift() {
   try { localStorage.removeItem(GIFT_KEY); } catch { /* stockage indisponible */ }
 }
 
-// Code reçu par lien (/creer?code=…), retrouvé sur l'appareil, ou saisi dans la fenêtre de publication.
+// Code reçu par lien (/creer?code=…), retrouvé sur l'appareil, ou saisi (en haut de la page ou au moment de publier).
 async function setupGift(sync) {
   if (LAUNCH || isEdit) return;
-  const input = $('gift-code'), out = $('gift-msg');
-  $('gift-apply').onclick = async () => {
-    out.textContent = '';
-    if (!input.value.trim()) { input.focus(); return; }
-    try { await applyGift(input.value); sync(); } catch (e) { out.textContent = e.message; }
-  };
-  input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('gift-apply').click(); } };
+  const boxes = [...document.querySelectorAll('[data-gift]')];
+  for (const box of boxes) {
+    const input = box.querySelector('input'), btn = box.querySelector('button'), out = box.querySelector('.help');
+    btn.onclick = async () => {
+      out.textContent = '';
+      if (!input.value.trim()) { input.focus(); return; }
+      try { await applyGift(input.value); sync(); } catch (e) { out.textContent = e.message; }
+    };
+    input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } };
+  }
   const fromLink = params.get('code');
   let saved = '';
   try { saved = localStorage.getItem(GIFT_KEY) || ''; } catch { /* stockage indisponible */ }
@@ -694,9 +700,8 @@ async function setupGift(sync) {
   try {
     await applyGift(fromLink || saved);
     sync();
-    notice('Code cadeau accepté : ta page est offerte, toutes options comprises.', 'ok');
   } catch (e) {
-    input.value = fromLink || saved;
+    boxes.forEach((box) => { box.querySelector('input').value = fromLink || saved; });
     if (fromLink) notice(e.message, 'error');
   }
 }

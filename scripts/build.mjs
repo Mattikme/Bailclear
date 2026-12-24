@@ -370,6 +370,11 @@ pages['creer.html'] = layout({
   <div class="notice" id="edit-banner" hidden>Tu modifies une page existante. <a id="view-link" href="#" target="_blank" rel="noopener" hidden>Voir la page en ligne</a></div>
   <div class="notice" id="my-pages" hidden><strong>Tes pages créées sur cet appareil :</strong><ul style="margin:6px 0 0"></ul></div>
   <div id="notice" class="notice" hidden role="alert"></div>
+  <div class="notice field" id="gift-top" hidden data-gift>
+    <label for="gift-code-top">Tu as un code cadeau ? Active-le ici</label>
+    <div class="gift-row"><input type="text" id="gift-code-top" maxlength="40" placeholder="Exemple : CADEAU123" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="btn small">Activer</button></div>
+    <p class="help" role="status"></p>
+  </div>
   <form id="editor-form">
     <fieldset>
       <legend>L’occasion</legend>
@@ -520,11 +525,11 @@ pages['creer.html'] = layout({
   <h2>Publier ta page</h2>
   <p id="free-info" hidden><strong>Offre de lancement</strong> : jusqu’au <span></span>, ta page est publiée <strong>gratuitement</strong>, sans paiement. Elle est hébergée ${YEARS} ans et modifiable quand tu veux. Toutes les options, même premium, sont offertes.</p>
   <p class="pay-only" id="pay-info">Ta page sera en ligne <strong>immédiatement après le paiement</strong> de <strong>${PRICE_LABEL}</strong> (TVA non applicable, art. 293 B du CGI), hébergée ${YEARS} ans et modifiable gratuitement.</p>
-  <p id="gift-info" hidden><strong>Code cadeau accepté</strong> : ta page est publiée <strong>gratuitement</strong>, sans paiement. Elle est hébergée ${YEARS} ans et modifiable quand tu veux. Toutes les options, même premium, sont offertes.</p>
-  <div class="field pay-only">
-    <label for="gift-code">Tu as un code cadeau ?</label>
-    <div class="gift-row"><input type="text" id="gift-code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="btn small ghost" id="gift-apply">Appliquer</button></div>
-    <p class="help" id="gift-msg" role="status"></p>
+  <p id="gift-info" hidden><strong>Code <span id="gift-name"></span> activé</strong> : ta page est publiée <strong>gratuitement</strong>, sans paiement. Elle est hébergée ${YEARS} ans et modifiable quand tu veux. Toutes les options, même premium, sont offertes.</p>
+  <div class="field pay-only" data-gift>
+    <label for="gift-code">Tu as un code cadeau ? Active-le ici</label>
+    <div class="gift-row"><input type="text" id="gift-code" maxlength="40" placeholder="Exemple : CADEAU123" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="btn small">Activer</button></div>
+    <p class="help" role="status"></p>
   </div>
   <label class="check"><input type="checkbox" id="c-terms"><span>J’ai lu et j’accepte les <a href="/cgv" target="_blank">conditions générales</a> et les <a href="/regles-de-contenu" target="_blank">règles de contenu</a>, et je confirme avoir le droit de publier ces photos et textes.</span></label>
   <label class="check"><input type="checkbox" id="c-waiver"><span>Je demande la mise en ligne immédiate de ma page et je reconnais <strong>perdre mon droit de rétractation</strong> dès qu’elle est fournie (art. L221-28 13° du Code de la consommation).</span></label>
