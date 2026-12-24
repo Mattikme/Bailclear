@@ -20,6 +20,10 @@ Site de **pages cadeaux personnalisées** : lettre, photos, frise de souvenirs, 
 Un code cadeau publie une page sans paiement, options premium comprises. Il s'active en haut de `/creer` ou au moment de publier, ou arrive par lien : `/creer?code=MONCODE`.
 Pour en créer un, ajoute dans le KV `PAGES_KV` la clé `gift:MONCODE` (8 à 40 caractères : majuscules, chiffres, tirets) avec la valeur `{"max":1,"used":0}`. `max` est le nombre de pages offertes. Ne mets jamais un vrai code dans ce dépôt : il est public.
 
+## Provenance des créateurs
+
+Après la publication, `/merci` pose une question en un clic : « Comment as-tu connu le site ? » (une fois par appareil). Les totaux s'affichent dans `/admin`. Les réponses proposées sont dans `SOURCES` (`public/assets/js/occasions.js`).
+
 ## Architecture
 
 ```

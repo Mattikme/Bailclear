@@ -1,5 +1,6 @@
 import { findPage, idbDel } from './storage.js';
 import { inviteLink, inviteText } from './invite.js';
+import { SOURCES } from './occasions.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -62,6 +63,7 @@ async function main() {
   }
 
   setupSend(url, mine);
+  setupSource();
 
   $('copy-btn').onclick = async () => {
     try { await navigator.clipboard.writeText(url); $('copy-btn').textContent = 'Copié ✓'; } catch { $('page-url').select(); }
@@ -74,6 +76,34 @@ async function main() {
     a.download = `qr-code-${id}.svg`;
     a.click();
   };
+}
+
+// Question en un clic, posée une seule fois par appareil.
+function setupSource() {
+  const KEY = 'upt:source';
+  try { if (localStorage.getItem(KEY)) return; } catch { /* stockage bloqué : on pose la question */ }
+  const box = $('source-box'), chips = $('source-chips'), msg = $('source-msg');
+  const send = async (source) => {
+    const buttons = [...chips.children];
+    buttons.forEach((b) => { b.disabled = true; });
+    try {
+      const res = await fetch('/api/source', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source }) });
+      if (!res.ok) throw new Error();
+      try { localStorage.setItem(KEY, '1'); } catch { /* facultatif */ }
+      chips.hidden = true;
+      msg.textContent = 'Merci pour ta réponse !';
+    } catch {
+      buttons.forEach((b) => { b.disabled = false; });
+      msg.textContent = 'Ta réponse n’est pas partie. Réessaie.';
+    }
+  };
+  chips.replaceChildren(...SOURCES.map(([source, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = label;
+    b.onclick = () => send(source);
+    return b;
+  }));
+  box.hidden = false;
 }
 
 // Vidéo souvenir directement depuis la page de confirmation (gratuite).

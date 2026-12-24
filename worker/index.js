@@ -11,6 +11,7 @@ import * as report from '../functions/api/report.js';
 import * as admin from '../functions/api/admin/[[path]].js';
 import * as hit from '../functions/api/hit.js';
 import * as stats from '../functions/api/stats.js';
+import * as source from '../functions/api/source.js';
 import * as contact from '../functions/api/contact.js';
 import * as audio from '../functions/api/audio/[id].js';
 import * as group from '../functions/api/group/[id].js';
@@ -28,6 +29,7 @@ const ROUTES = [
   [/^\/api\/report$/, report, []],
   [/^\/api\/hit$/, hit, []],
   [/^\/api\/stats$/, stats, []],
+  [/^\/api\/source$/, source, []],
   [/^\/api\/contact$/, contact, []],
   [/^\/api\/audio\/([^/]+)$/, audio, ['id']],
   [/^\/api\/group\/([^/]+)$/, group, ['id']],

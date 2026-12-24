@@ -181,3 +181,15 @@ export const THEME_IDS = Object.keys(THEMES);
 export function getOccasion(id) {
   return OCCASIONS.find((o) => o.id === id) || OCCASIONS[0];
 }
+
+// Réponses à « Comment as-tu connu le site ? » (page de confirmation), comptées dans les statistiques sous la clé « src:<id> ».
+export const SOURCES = [
+  ['google', 'Google'],
+  ['tiktok', 'TikTok'],
+  ['instagram', 'Instagram'],
+  ['facebook', 'Facebook'],
+  ['proche', 'Un proche'],
+  ['recu', 'J’ai reçu une page'],
+  ['ia', 'ChatGPT ou une IA'],
+  ['autre', 'Autre'],
+];

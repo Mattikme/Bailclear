@@ -1,3 +1,5 @@
+import { SOURCES } from './occasions.js';
+
 const $ = (id) => document.getElementById(id);
 let token = sessionStorage.getItem('upt:admin') || '';
 
@@ -31,6 +33,10 @@ async function loadStats() {
       return tr;
     }));
     $('stat-top').replaceChildren(...stats.top.map((t) => { const li = document.createElement('li'); li.textContent = `${t.path === '/' ? 'Accueil' : t.path} : ${nf(t.n)} vues`; return li; }));
+    const sources = SOURCES.map(([id, label]) => ({ label, month: stats.monthly[`src:${id}`] || 0, total: stats.total[`src:${id}`] || 0 })).filter((s) => s.total).sort((a, b) => b.total - a.total);
+    $('stat-sources-empty').hidden = sources.length > 0;
+    $('stat-sources-table').hidden = !sources.length;
+    $('stat-sources').replaceChildren(...sources.map((s) => { const tr = document.createElement('tr'); tr.append(cell(s.label), cell(nf(s.month)), cell(nf(s.total))); return tr; }));
   } catch (e) {
     $('stats-out').textContent = `Erreur : ${e.message}`;
   }

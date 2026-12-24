@@ -565,6 +565,11 @@ pages['merci.html'] = layout({
     <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <a class="btn ghost" id="open-link" href="#" target="_blank" rel="noopener">Voir ma page</a>
     </p>
+    <section class="send-box" id="source-box" hidden aria-labelledby="source-title">
+      <h2 id="source-title">Comment as-tu connu le site ?</h2>
+      <div class="chips" id="source-chips" role="group" aria-labelledby="source-title"></div>
+      <p class="send-sub" id="source-msg" role="status">Un seul clic, réponse anonyme.</p>
+    </section>
     <section class="send-box" aria-labelledby="send-title">
       <h2 id="send-title">Envoyer la page</h2>
       <p class="send-sub">Choisis un message (tu peux le modifier), puis envoie-le comme tu veux.</p>
@@ -625,6 +630,9 @@ pages['admin.html'] = layout({
     <table class="admin-table"><thead><tr><th>Jour</th><th>Visiteurs</th><th>Pages vues</th><th>Pages créées</th></tr></thead><tbody id="stat-days"></tbody></table>
     <h2>Pages les plus vues ce mois-ci</h2>
     <ul id="stat-top"></ul>
+    <h2>Comment les créateurs ont connu le site</h2>
+    <p id="stat-sources-empty" hidden>Aucune réponse pour l’instant.</p>
+    <table class="admin-table" id="stat-sources-table" hidden><thead><tr><th>Réponse</th><th>Ce mois-ci</th><th>Au total</th></tr></thead><tbody id="stat-sources"></tbody></table>
   </section>
   <section id="pages-section" hidden>
     <h1 style="margin-top:2em">Pages créées</h1>
@@ -718,7 +726,7 @@ pages['confidentialite.html'] = layout({
 <h2>Personnes figurant sur une Page</h2>
 <p>Si tu apparais sur une Page sans y avoir consenti, utilise le bouton « Signaler un contenu » de la Page ou écris à ${email} : nous traitons ces demandes en priorité.</p>
 <h2>Cookies et stockage local</h2>
-<p>Aucun cookie publicitaire ni outil de mesure d’audience tiers. Les visites sont comptées par un compteur maison, sans cookie : seuls des totaux par jour et par page sont conservés (13 mois maximum), sans adresse IP ni identifiant. Pour ne compter qu’une visite par jour et par appareil, la date de ta dernière visite est mémorisée dans le stockage local de ton navigateur (elle n’est pas envoyée au serveur) ; le comptage est désactivé si ton navigateur envoie « Ne pas suivre » ou « Global Privacy Control ». Ton brouillon et tes liens de modification sont enregistrés uniquement sur ton appareil (stockage local du navigateur), ce qui est strictement nécessaire au service. Stripe dépose ses propres cookies sur sa page de paiement. Les lecteurs YouTube (version « sans cookie ») et Spotify ne sont chargés que si le visiteur clique sur « Écouter » : Google ou Spotify reçoivent alors son adresse IP et peuvent déposer leurs propres traceurs, selon leurs politiques.</p>
+<p>Aucun cookie publicitaire ni outil de mesure d’audience tiers. Les visites sont comptées par un compteur maison, sans cookie : seuls des totaux par jour et par page sont conservés (13 mois maximum), sans adresse IP ni identifiant. Pour ne compter qu’une visite par jour et par appareil, la date de ta dernière visite est mémorisée dans le stockage local de ton navigateur (elle n’est pas envoyée au serveur) ; le comptage est désactivé si ton navigateur envoie « Ne pas suivre » ou « Global Privacy Control ». Si tu réponds à la question facultative « Comment as-tu connu le site ? », seul le total de chaque réponse est conservé, sans lien avec toi ni avec ta page. Ton brouillon et tes liens de modification sont enregistrés uniquement sur ton appareil (stockage local du navigateur), ce qui est strictement nécessaire au service. Stripe dépose ses propres cookies sur sa page de paiement. Les lecteurs YouTube (version « sans cookie ») et Spotify ne sont chargés que si le visiteur clique sur « Écouter » : Google ou Spotify reçoivent alors son adresse IP et peuvent déposer leurs propres traceurs, selon leurs politiques.</p>
 <h2>Sous-traitants</h2>
 <ul>
 <li>Cloudflare, Inc. (hébergement et stockage) — données susceptibles d’être traitées aux États-Unis, encadrées par le Data Privacy Framework et des clauses contractuelles types.</li>

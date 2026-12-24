@@ -163,6 +163,16 @@ test('compteur de visites : chemins, robots et jour à Paris', async () => {
   assert.equal(parisDay(Date.parse('2026-11-30T12:00:00Z')), '2026-11-30');
 });
 
+test('« Comment as-tu connu le site ? » : seule une réponse prévue est comptée', async () => {
+  const { onRequestPost } = await import('../functions/api/source.js');
+  const counted = [];
+  const env = { STATS: { idFromName: (n) => n, get: () => ({ add: async (day, keys) => { counted.push(...keys); } }) } };
+  const post = async (body) => (await onRequestPost({ env, request: new Request('https://x.fr/api/source', { method: 'POST', body }) })).status;
+  assert.equal(await post('{"source":"tiktok"}'), 204);
+  for (const bad of ['{"source":"p:/x"}', '{"source":["google"]}', '{}', 'null', 'pas du json']) assert.equal(await post(bad), 400, bad);
+  assert.deepEqual(counted, ['src:tiktok']);
+});
+
 test('vidéo : un texte trop long est coupé à la fin d’une phrase', async () => {
   const { cutAtSentence } = await import('../public/assets/js/montage.js');
   assert.equal(cutAtSentence('Court.', 100), 'Court.');
