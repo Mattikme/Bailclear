@@ -9,7 +9,7 @@ rules = [
   { type = "Data", globs = ["**/*.png", "**/*.jpg", "**/*.mp4"], fallthrough = false },
 ]
 
-# Formulaire de contact : envoi vers l'adresse de destination vérifiée (secret CONTACT_TO)
+# Formulaire de contact : envoi vers les adresses de destination vérifiées (secret CONTACT_TO, séparées par des virgules)
 [[send_email]]
 name = "CONTACT_EMAIL"
 

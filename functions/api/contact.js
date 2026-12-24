@@ -43,7 +43,13 @@ export const onRequestPost = handle(async ({ request, env }) => {
   if (message.length < 10) return error('Message trop court.', 400);
   if (!env.CONTACT_EMAIL || !env.CONTACT_TO) return error(`Le formulaire est momentanément indisponible : écris-nous à ${FROM}.`, 503);
   const body = `Nouveau message depuis le formulaire de contact\n\nDe : ${name || '(sans prénom)'} <${email}>\nDate : ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}\n\n${message}\n\n— Réponds directement à cet e-mail pour lui écrire.`;
-  const raw = buildRaw({ to: env.CONTACT_TO, replyTo: email, subject: `Contact : ${name || email}`, body });
-  await env.CONTACT_EMAIL.send(new EmailMessage(FROM, env.CONTACT_TO, raw));
+  // Un envoi séparé par adresse (CONTACT_TO, séparées par des virgules) : si une boîte refuse le message, l'autre le reçoit.
+  // Même Message-ID partout, pour limiter les doublons quand une boîte redirige vers l'autre.
+  const mail = { replyTo: email, subject: `Contact : ${name || email}`, body, now: new Date(), id: crypto.randomUUID() };
+  const dests = env.CONTACT_TO.split(',').map((x) => x.trim()).filter(Boolean);
+  const results = await Promise.allSettled(dests.map(async (to) => env.CONTACT_EMAIL.send(new EmailMessage(FROM, to, buildRaw({ to, ...mail })))));
+  const failed = results.filter((r) => r.status === 'rejected');
+  failed.forEach((r) => console.error('contact', r.reason));
+  if (failed.length === results.length) throw new Error('contact : aucun envoi accepté');
   return json({ ok: true });
 });
