@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { OCCASIONS } from '../public/assets/js/occasions.js';
 import { PRICE_LABEL, PREMIUM_LABEL, PUBLISHED_DAYS, TERMS_VERSION, SITE_NAME } from '../lib/config.js';
-import { FREE_UNTIL_LABEL } from '../public/assets/js/launch.js';
+import { DONATE_URL, FREE_MODE } from '../public/assets/js/launch.js';
 import { GUIDES } from './guides.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,14 +83,14 @@ ${body}
 }
 
 const generalFaq = [
-  ['Comment la personne reçoit-elle sa page ?', 'Après le paiement, tu obtiens un lien et un QR code. Envoie le lien par message, ou imprime la carte avec le QR code fournie (format A6) : il suffit de la scanner avec l’appareil photo d’un téléphone.'],
-  ['Combien de temps la page reste-t-elle en ligne ?', `${YEARS} ans à compter du paiement. Tu peux la modifier gratuitement pendant toute cette durée, ou la supprimer quand tu veux.`],
+  ['Comment la personne reçoit-elle sa page ?', 'Après la publication, tu obtiens un lien et un QR code. Envoie le lien par message, ou imprime la carte avec le QR code fournie (format A6) : il suffit de la scanner avec l’appareil photo d’un téléphone.'],
+  ['Combien de temps la page reste-t-elle en ligne ?', `${YEARS} ans à compter de la publication. Tu peux la modifier gratuitement pendant toute cette durée, ou la supprimer quand tu veux.`],
   ['Qui peut voir la page ?', 'Uniquement les personnes qui ont le lien. La page n’est pas référencée sur Google et son adresse est impossible à deviner. Tu peux en plus ajouter une question secrète à l’ouverture.'],
-  ['Faut-il créer un compte ?', 'Non. Tu crées ta page, tu paies, c’est en ligne. Un lien de modification secret te permet de revenir la modifier.'],
+  ['Faut-il créer un compte ?', 'Non. Tu crées ta page, tu publies, c’est en ligne. Un lien de modification secret te permet de revenir la modifier.'],
   ['Quelles photos puis-je ajouter ?', 'Jusqu’à 10 photos (JPEG, PNG, ou photos d’iPhone depuis un iPhone). Elles sont allégées dans ton navigateur et leurs données de localisation sont supprimées avant l’envoi.'],
   ['Et la musique ?', 'Colle un lien YouTube ou Spotify : la chanson se lance quand la personne appuie sur « Écouter ». YouTube joue le morceau en entier ; Spotify ne joue qu’un extrait de 30 secondes si la personne n’a pas de compte Spotify connecté.'],
-  ['Je peux voir le résultat avant de payer ?', 'Oui, l’aperçu se met à jour en direct pendant que tu écris. Tu ne paies que lorsque tu es satisfait(e).'],
-  ['Comment se passe le paiement ?', `Par carte bancaire, Apple Pay ou Google Pay via Stripe, une plateforme de paiement sécurisée. ${PRICE_LABEL} la page, ou ${PREMIUM_LABEL} avec une option premium (message vocal, carte de groupe, ouverture programmée), une seule fois, sans abonnement.`],
+  ['Je peux voir le résultat avant de publier ?', 'Oui, l’aperçu se met à jour en direct pendant que tu écris. Tu ne publies que lorsque tu es satisfait(e).'],
+  FREE_MODE ? ['C’est vraiment gratuit ?', 'Oui : une page par personne, toutes options comprises, sans carte bancaire ni abonnement. Si le site te plaît, tu peux faire un don sur Ko-fi : c’est facultatif, et ta page reste la même avec ou sans don.'] : ['Comment se passe le paiement ?', `Par carte bancaire, Apple Pay ou Google Pay via Stripe, une plateforme de paiement sécurisée. ${PRICE_LABEL} la page, ou ${PREMIUM_LABEL} avec une option premium (message vocal, carte de groupe, ouverture programmée), une seule fois, sans abonnement.`],
 ];
 
 function faqHtml(items) {
@@ -103,8 +103,8 @@ function faqLd(items) {
 const occasionGrid = `<div class="occasions">${OCCASIONS.map((o) => `<a class="occasion-link" href="/${o.id}">${esc(o.label)}</a>`).join('')}</div>`;
 
 const priceBox = `<div class="price-box">
-  <div class="amount">${PRICE_LABEL}</div>
-  <div>une seule fois, sans abonnement</div>
+  <div class="amount">${FREE_MODE ? 'Gratuit' : PRICE_LABEL}</div>
+  <div>${FREE_MODE ? 'une page par personne, toutes options comprises' : 'une seule fois, sans abonnement'}</div>
   <ul>
     <li>Ta page en ligne ${YEARS} ans</li>
     <li>Lien privé, QR code et carte à imprimer</li>
@@ -112,13 +112,12 @@ const priceBox = `<div class="price-box">
     <li>Sans publicité, sans compte</li>
   </ul><br>
   <a class="btn" href="/creer">Créer ma page</a>
-  <p class="price-note">Aperçu gratuit avant de payer. Satisfait ou remboursé pendant 14 jours.<br>TVA non applicable, art. 293 B du CGI.</p>
-  <p class="price-note free-note" data-free-note="${PRICE_LABEL}" hidden></p>
+  <p class="price-note">${FREE_MODE ? `Sans carte bancaire. Si le site te plaît, tu peux <a href="${DONATE_URL}" target="_blank" rel="noopener noreferrer">faire un don sur Ko-fi</a>.` : 'Aperçu gratuit avant de payer. Satisfait ou remboursé pendant 14 jours.<br>TVA non applicable, art. 293 B du CGI.'}</p>
 </div>`;
 
 const steps = `<div class="grid3">
   <div class="card"><span class="step-n">1</span><h3>Tu écris</h3><p>Choisis l’occasion, écris ta lettre, ajoute tes photos, vos souvenirs et votre chanson. L’aperçu se met à jour en direct.</p></div>
-  <div class="card"><span class="step-n">2</span><h3>Tu publies</h3><p>Paiement sécurisé de ${PRICE_LABEL}. Ta page est en ligne immédiatement, avec son lien secret et son QR code.</p></div>
+  <div class="card"><span class="step-n">2</span><h3>Tu publies</h3><p>${FREE_MODE ? 'C’est gratuit.' : `Paiement sécurisé de ${PRICE_LABEL}.`} Ta page est en ligne immédiatement, avec son lien secret et son QR code.</p></div>
   <div class="card"><span class="step-n">3</span><h3>Tu offres</h3><p>Envoie le lien ou imprime la carte QR code. La personne ouvre l’enveloppe… et découvre ta surprise.</p></div>
 </div>`;
 
@@ -149,7 +148,7 @@ function productLd(name, description, path) {
   return {
     '@context': 'https://schema.org', '@type': 'Product', name, description, image: `${SITE}/assets/og-surprise.png`, url: `${SITE}${path}`,
     brand: { '@type': 'Brand', name: SITE_NAME },
-    offers: { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: PRICE_LABEL.replace(/[^\d,]/g, '').replace(',', '.'), highPrice: PREMIUM_LABEL.replace(/[^\d,]/g, '').replace(',', '.'), offerCount: 2, availability: 'https://schema.org/InStock' },
+    offers: FREE_MODE ? { '@type': 'Offer', priceCurrency: 'EUR', price: '0', availability: 'https://schema.org/InStock' } : { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: PRICE_LABEL.replace(/[^\d,]/g, '').replace(',', '.'), highPrice: PREMIUM_LABEL.replace(/[^\d,]/g, '').replace(',', '.'), offerCount: 2, availability: 'https://schema.org/InStock' },
   };
 }
 function crumbsLd(items) {
@@ -274,7 +273,7 @@ ${crumbsHtml([['Accueil', '/'], ['Idées', '/idees']])}
 
 pages['index.html'] = layout({
   title: `Page cadeau personnalisée avec photos, lettre et musique — ${SITE_NAME}`,
-  description: `Crée une page web unique pour la personne que tu aimes : lettre, photos, souvenirs et chanson, à offrir par lien ou QR code. Saint-Valentin, anniversaire, fête des mères… ${PRICE_LABEL}.`,
+  description: `Crée une page web unique pour la personne que tu aimes : lettre, photos, souvenirs et chanson, à offrir par lien ou QR code. Saint-Valentin, anniversaire, fête des mères… ${FREE_MODE ? 'Gratuit' : PRICE_LABEL}.`,
   path: '/',
   jsonld: [faqLd(generalFaq), ORG_LD, SITE_LD, productLd(`Page cadeau personnalisée — ${SITE_NAME}`, 'Page web personnalisée à offrir : lettre, photos, souvenirs, musique, message vocal. Par lien ou QR code.', '/')],
   scripts: '<script type="module" src="/assets/js/season.js"></script><script type="module" src="/assets/js/video.js"></script>',
@@ -285,7 +284,7 @@ pages['index.html'] = layout({
     <h1>Offre une page rien qu’à elle. Ou à lui.</h1>
     <p class="lead">Ta lettre, vos photos, vos souvenirs et votre chanson, réunis sur une page secrète qui s’ouvre comme une enveloppe. À offrir par lien ou par QR code.</p>
     <div class="cta"><a class="btn" href="/creer">Créer ma page</a><a class="btn ghost" href="/p/demo" target="_blank" rel="noopener">Voir un exemple</a></div>
-    <p class="price-note">${PRICE_LABEL}, aperçu gratuit avant de payer, satisfait ou remboursé pendant 14 jours.</p>
+    <p class="price-note">${FREE_MODE ? 'Une page gratuite par personne, sans carte bancaire ni compte.' : `${PRICE_LABEL}, aperçu gratuit avant de payer, satisfait ou remboursé pendant 14 jours.`}</p>
   </div>
   <div class="phone"><iframe src="/p/demo" title="Exemple de page" loading="lazy"></iframe></div>
 </section>
@@ -305,8 +304,8 @@ ${inspiration({ list: [...GUIDES.filter((g) => g.kind === 'cadeaux'), ...GUIDES.
   ${features}
 </div></section>
 <section class="section" id="prix"><div class="wrap">
-  <h2>Un prix simple</h2>
-  <p class="sub">Un bouquet : environ 40 €, fané en une semaine. Ta page : ${PRICE_LABEL}, en ligne ${YEARS} ans.</p>
+  <h2>${FREE_MODE ? 'C’est gratuit' : 'Un prix simple'}</h2>
+  <p class="sub">Un bouquet : environ 40 €, fané en une semaine. Ta page : ${FREE_MODE ? 'gratuite' : PRICE_LABEL}, en ligne ${YEARS} ans.</p>
   ${priceBox}
 </div></section>
 <section class="section" id="faq"><div class="wrap narrow">
@@ -331,7 +330,7 @@ for (const o of OCCASIONS) {
     <h1>${esc(o.h1)}</h1>
     <p class="lead">${esc(o.lead)}</p>
     <div class="cta"><a class="btn" href="/creer?occasion=${o.id}">${esc(o.cta || 'Créer ma page')}</a><a class="btn ghost" href="/p/demo" target="_blank" rel="noopener">Voir un exemple</a></div>
-    <p class="price-note">${PRICE_LABEL}, aperçu gratuit avant de payer, en ligne immédiatement.</p>
+    <p class="price-note">${FREE_MODE ? 'Une page gratuite par personne, en ligne immédiatement.' : `${PRICE_LABEL}, aperçu gratuit avant de payer, en ligne immédiatement.`}</p>
   </div>
   <div class="phone"><iframe src="/p/demo" title="Exemple de page" loading="lazy"></iframe></div>
 </section>
@@ -360,6 +359,7 @@ ${inspiration({ title: `Des idées pour ${FOR_OCC[o.id] || 'ton cadeau'}`, list:
   });
 }
 
+const premiumBadge = FREE_MODE ? '' : ' <span class="opt-badge premium" data-premium>premium</span>';
 pages['creer.html'] = layout({
   title: `Créer ma page — ${SITE_NAME}`,
   description: 'Crée ta page cadeau personnalisée : lettre, photos, souvenirs, musique. Aperçu en direct et gratuit.',
@@ -412,7 +412,7 @@ pages['creer.html'] = layout({
       </div>
     </fieldset>
     <fieldset id="voice-fieldset">
-      <legend>Message vocal <span class="opt-badge premium" data-premium>premium</span></legend>
+      <legend>Message vocal${premiumBadge}</legend>
       <p class="help">Enregistre quelques mots avec ta voix (2 minutes maximum). C’est souvent ce qui touche le plus.</p>
       <div class="voice-rec">
         <button type="button" class="btn" id="voice-rec">● Enregistrer</button>
@@ -454,7 +454,7 @@ pages['creer.html'] = layout({
       <div class="field"><label for="f-music">Lien YouTube ou Spotify</label><input id="f-music" type="url" data-field="music" maxlength="300" placeholder="https://www.youtube.com/watch?v=…" inputmode="url"><p class="help" id="music-status" role="status"></p><div class="field"><span class="label" id="ms-label">Commencer à</span><div class="time-row" role="group" aria-labelledby="ms-label"><input id="f-musicMin" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="59" placeholder="0" aria-label="Minutes"><span>min</span><input id="f-musicSec" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="59" placeholder="00" aria-label="Secondes"><span>sec</span></div><p class="help" id="start-help">Par exemple <strong>1 min 05</strong> pour démarrer au refrain. Astuce : sur YouTube, « Partager › Commencer à » puis colle le lien ici, le moment est repris tout seul.</p></div><p class="help">Conseil : préfère YouTube, qui joue le morceau en entier. Avec Spotify, la personne n’entend qu’un extrait de 30 secondes si elle n’est pas connectée à son compte Spotify.</p></div>
     </fieldset>
     <fieldset id="group-fieldset">
-      <legend>Carte de groupe <span class="opt-badge premium" data-premium>premium</span></legend>
+      <legend>Carte de groupe${premiumBadge}</legend>
       <label class="check"><input type="checkbox" id="f-group"><span>Inviter d’autres personnes (famille, amis, collègues) à écrire chacune un mot sur la page</span></label>
       <p class="help">Après la publication, tu reçois un <strong>lien d’invitation</strong> à partager (groupe WhatsApp, e-mail…). Chacun écrit son mot sans voir la page, et tu peux retirer un message. 50 messages maximum.</p>
       <div id="group-admin" hidden>
@@ -475,7 +475,7 @@ pages['creer.html'] = layout({
       <div class="field"><label for="f-finalMessage">Message final</label><textarea id="f-finalMessage" data-field="finalMessage" maxlength="250" rows="3"></textarea></div>
     </fieldset>
     <fieldset id="openat-fieldset">
-      <legend>Ouverture programmée <span class="opt-badge premium" data-premium>premium</span></legend>
+      <legend>Ouverture programmée${premiumBadge}</legend>
       <p class="help">Envoie le lien quand tu veux : la page reste fermée avec un compte à rebours jusqu’au jour et à l’heure choisis (minuit le jour de son anniversaire, le 24 au soir…).</p>
       <div class="row2">
         <div class="field"><label for="f-openAt">S’ouvre le</label><input id="f-openAt" type="datetime-local"></div>
@@ -505,7 +505,7 @@ pages['creer.html'] = layout({
   <div class="actions">
     <button type="button" class="btn ghost preview-toggle" id="preview-toggle">Aperçu</button>
     <button type="button" class="btn ghost" id="pay-btn" hidden>Payer et publier</button>
-    <button type="button" class="btn" id="publish-btn">Publier — ${PRICE_LABEL}</button>
+    <button type="button" class="btn" id="publish-btn">${FREE_MODE ? 'Publier gratuitement' : `Publier — ${PRICE_LABEL}`}</button>
   </div>
 </div></div>
 <dialog id="publish-dialog">
@@ -523,9 +523,9 @@ pages['creer.html'] = layout({
 </div>
 <div id="pub-final" hidden>
   <h2>Publier ta page</h2>
-  <p id="free-info" hidden><strong>Offre de lancement</strong> : jusqu’au <span></span>, ta page est publiée <strong>gratuitement</strong>, sans paiement. Elle est hébergée ${YEARS} ans et modifiable quand tu veux. Toutes les options, même premium, sont offertes.</p>
+  <p id="free-info" hidden>Ta page est publiée <strong>gratuitement</strong>, toutes options comprises. Elle est hébergée ${YEARS} ans et modifiable quand tu veux.</p>
   <p class="pay-only" id="pay-info">Ta page sera en ligne <strong>immédiatement après le paiement</strong> de <strong>${PRICE_LABEL}</strong> (TVA non applicable, art. 293 B du CGI), hébergée ${YEARS} ans et modifiable gratuitement.</p>
-  <p id="gift-info" hidden><strong>Code <span id="gift-name"></span> activé</strong> : ta page est publiée <strong>gratuitement</strong>, sans paiement. Elle est hébergée ${YEARS} ans et modifiable quand tu veux. Toutes les options, même premium, sont offertes.</p>
+  <p id="gift-info" hidden><strong>Code <span id="gift-name"></span> activé</strong> : ta page est publiée <strong>gratuitement</strong>, sans paiement. Elle est hébergée ${YEARS} ans et modifiable quand tu veux. Toutes les options sont offertes.</p>
   <div class="field pay-only" data-gift>
     <label for="gift-code">Tu as un code cadeau ? Active-le ici</label>
     <div class="gift-row"><input type="text" id="gift-code" maxlength="40" placeholder="Exemple : CADEAU123" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="btn small">Activer</button></div>
@@ -537,7 +537,7 @@ pages['creer.html'] = layout({
   <p class="progress" id="publish-progress" role="status"></p>
   <div class="dialog-actions">
     <button type="button" class="btn ghost" id="publish-cancel">Revenir à ma page</button>
-    <button type="button" class="btn" id="publish-confirm">Payer ${PRICE_LABEL}</button>
+    <button type="button" class="btn" id="publish-confirm">${FREE_MODE ? 'Publier ma page' : `Payer ${PRICE_LABEL}`}</button>
   </div>
 </div>
 </dialog>`,
@@ -550,6 +550,13 @@ pages['merci.html'] = layout({
   noindex: true,
   scripts: '<script src="/assets/vendor/qrcode.js" defer></script><script type="module" src="/assets/js/merci.js"></script>',
   body: `<main class="wrap narrow thanks">
+  ${FREE_MODE ? `<dialog id="don-dialog" aria-labelledby="don-title">
+    <h2 id="don-title" tabindex="-1" autofocus>Ta page est en ligne !</h2>
+    <p>Si le site t’a plu, tu peux faire un don du montant que tu veux. C’est facultatif.</p>
+    <iframe id="don-frame" title="Faire un don sur Ko-fi"></iframe>
+    <button class="btn ghost" id="don-skip" type="button">Passer et voir mon lien</button>
+    <p class="send-sub">Rien ne s’affiche ? <a href="${DONATE_URL}" target="_blank" rel="noopener noreferrer">Ouvrir Ko-fi</a></p>
+  </dialog>` : ''}
   <p class="notice" id="status" role="status">Un instant…</p>
   <div id="done" hidden>
     <h1>Ta page est en ligne</h1>
@@ -589,6 +596,11 @@ pages['merci.html'] = layout({
       </div>
       <p class="send-sub">Astuce : sur WhatsApp et Messenger, le lien s’affiche avec un aperçu « Quelqu’un t’a préparé une surprise 💌 », sans rien dévoiler.</p>
     </section>
+    ${FREE_MODE ? `<section class="send-box don-box" aria-labelledby="don-box-title">
+      <h2 id="don-box-title">💛 Soutenir le site</h2>
+      <p class="send-sub">Ta page est gratuite. Si le site t’a plu, tu peux faire un don. C’est facultatif.</p>
+      <p><button class="btn" id="don-open" type="button">Faire un don</button></p>
+    </section>` : ''}
     <section class="video-box" id="video-box" hidden aria-labelledby="video-title">
       <h2 id="video-title">La vidéo souvenir</h2>
       <p class="send-sub">Un petit film de ta page (lettre, photos, souvenirs), à télécharger ou à partager sur TikTok, Instagram, Snapchat… Gratuit.</p>
@@ -649,13 +661,13 @@ pages['admin.html'] = layout({
 const e = cfg.editor;
 // Sans SIRET : site édité par un particulier pendant la phase de lancement gratuite (aucune vente).
 const pro = Boolean(e.siret && String(e.siret).trim());
-const launchNote = pro ? '' : `<div class="callout"><p><strong>Phase de lancement :</strong> jusqu’au ${FREE_UNTIL_LABEL} 2026 inclus, la création de pages est gratuite et aucune vente n’a lieu. Pendant cette période, les présentes conditions valent conditions d’utilisation ; les articles 3 à 5 (prix, paiement, rétractation) et la médiation ne s’appliqueront qu’aux commandes payantes, après l’immatriculation de l’éditeur.</p></div>`;
+const launchNote = pro ? '' : `<div class="callout"><p><strong>Site gratuit pour le moment :</strong> chaque personne peut créer une page gratuite, et aucune vente n’a lieu. Un code cadeau permet d’en créer d’autres. Les présentes conditions valent conditions d’utilisation ; les articles 3 à 5 (prix, paiement, rétractation) et la médiation ne s’appliqueront qu’aux commandes payantes, après l’immatriculation de l’éditeur.</p><p>Les dons sur Ko-fi sont facultatifs. Ils n’ouvrent droit à aucun service ni avantage et ne changent rien à ta Page.</p></div>`;
 pages['mentions-legales.html'] = layout({
   title: `Mentions légales — ${SITE_NAME}`, description: 'Mentions légales d’Une page pour toi : éditeur du site, hébergeur, contact et signalement des contenus.', path: '/mentions-legales',
   body: `<main class="wrap narrow prose">
 <h1>Mentions légales</h1>
 <h2>Éditeur du site</h2>
-${pro ? `<p>${fill(e.name, 'prénom et nom')}<br>${esc(e.status)}<br>SIRET : ${fill(e.siret, 'SIRET')}<br>Adresse : ${fill(e.address, 'adresse')}<br>E-mail : ${email}<br>Téléphone : ${fill(e.phone, 'téléphone')}<br>Immatriculation : Registre national des entreprises (RNE)<br>TVA non applicable, art. 293 B du CGI.</p>` : `<p>${fill(e.name, 'prénom et nom')}<br>${esc(e.status)}<br>E-mail : ${email}</p><p>Le site est actuellement édité par un particulier, à titre non commercial, pendant sa phase de lancement : aucune vente n’a lieu. Les informations de l’entreprise seront publiées ici avant l’ouverture des ventes.</p>`}
+${pro ? `<p>${fill(e.name, 'prénom et nom')}<br>${esc(e.status)}<br>SIRET : ${fill(e.siret, 'SIRET')}<br>Adresse : ${fill(e.address, 'adresse')}<br>E-mail : ${email}<br>Téléphone : ${fill(e.phone, 'téléphone')}<br>Immatriculation : Registre national des entreprises (RNE)<br>TVA non applicable, art. 293 B du CGI.</p>` : `<p>${fill(e.name, 'prénom et nom')}<br>${esc(e.status)}<br>E-mail : ${email}</p><p>Le site est actuellement édité par un particulier, à titre non commercial, pendant sa phase de lancement : aucune vente n’a lieu. Les visiteurs qui le souhaitent peuvent faire un don facultatif sur Ko-fi, sans contrepartie. Les informations de l’entreprise seront publiées ici avant l’ouverture des ventes.</p>`}
 <p>Directeur de la publication : ${fill(e.name, 'prénom et nom')}.</p>
 <h2>Hébergeur</h2>
 <p>Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, États-Unis — Tél. : +1 650 319 8930 — www.cloudflare.com</p>
@@ -678,7 +690,7 @@ pages['cgv.html'] = layout({
 <p>${pro ? `${fill(e.name, 'prénom et nom')}, ${esc(e.status)}, SIRET ${fill(e.siret, 'SIRET')}, ${fill(e.address, 'adresse')}, ${email} (ci-après « nous »).` : `${fill(e.name, 'prénom et nom')}, ${email} (ci-après « nous »).`}</p>
 ${launchNote}
 <h2>2. Service</h2>
-<p>${SITE_NAME} permet de créer une page web personnalisée (textes, photos, liens musicaux) accessible par un lien privé non référencé et un QR code (la « Page »). La Page est un contenu numérique fourni sans support matériel. Elle est hébergée pendant ${YEARS} ans à compter du paiement, puis supprimée automatiquement. Elle peut être modifiée gratuitement ou supprimée à tout moment pendant cette durée grâce au lien de modification remis après l’achat.</p>
+<p>${SITE_NAME} permet de créer une page web personnalisée (textes, photos, liens musicaux) accessible par un lien privé non référencé et un QR code (la « Page »). La Page est un contenu numérique fourni sans support matériel. Elle est hébergée pendant ${YEARS} ans à compter de sa publication, puis supprimée automatiquement. Elle peut être modifiée gratuitement ou supprimée à tout moment pendant cette durée grâce au lien de modification remis après la publication.</p>
 <p>Un aperçu gratuit et complet est disponible avant toute commande. La Page s’affiche dans tout navigateur récent (téléphone ou ordinateur) avec une connexion internet. La lecture de la musique dépend de la disponibilité du morceau sur YouTube ou Spotify.</p>
 <p>Pour commander, tu dois être majeur(e) ou avoir l’accord d’un parent.</p>
 <h2>3. Prix</h2>
@@ -726,7 +738,7 @@ pages['confidentialite.html'] = layout({
 <h2>Personnes figurant sur une Page</h2>
 <p>Si tu apparais sur une Page sans y avoir consenti, utilise le bouton « Signaler un contenu » de la Page ou écris à ${email} : nous traitons ces demandes en priorité.</p>
 <h2>Cookies et stockage local</h2>
-<p>Aucun cookie publicitaire ni outil de mesure d’audience tiers. Les visites sont comptées par un compteur maison, sans cookie : seuls des totaux par jour et par page sont conservés (13 mois maximum), sans adresse IP ni identifiant. Pour ne compter qu’une visite par jour et par appareil, la date de ta dernière visite est mémorisée dans le stockage local de ton navigateur (elle n’est pas envoyée au serveur) ; le comptage est désactivé si ton navigateur envoie « Ne pas suivre » ou « Global Privacy Control ». Si tu réponds à la question facultative « Comment as-tu connu le site ? », seul le total de chaque réponse est conservé, sans lien avec toi ni avec ta page. Ton brouillon et tes liens de modification sont enregistrés uniquement sur ton appareil (stockage local du navigateur), ce qui est strictement nécessaire au service. Stripe dépose ses propres cookies sur sa page de paiement. Les lecteurs YouTube (version « sans cookie ») et Spotify ne sont chargés que si le visiteur clique sur « Écouter » : Google ou Spotify reçoivent alors son adresse IP et peuvent déposer leurs propres traceurs, selon leurs politiques.</p>
+<p>Aucun cookie publicitaire ni outil de mesure d’audience tiers. Les visites sont comptées par un compteur maison, sans cookie : seuls des totaux par jour et par page sont conservés (13 mois maximum), sans adresse IP ni identifiant. Pour ne compter qu’une visite par jour et par appareil, la date de ta dernière visite est mémorisée dans le stockage local de ton navigateur (elle n’est pas envoyée au serveur) ; le comptage est désactivé si ton navigateur envoie « Ne pas suivre » ou « Global Privacy Control ». Si tu réponds à la question facultative « Comment as-tu connu le site ? », seul le total de chaque réponse est conservé, sans lien avec toi ni avec ta page. Ton brouillon et tes liens de modification sont enregistrés uniquement sur ton appareil (stockage local du navigateur), ce qui est strictement nécessaire au service. Juste après la publication d’une page, le formulaire de don facultatif de Ko-fi s’affiche : Ko-fi et ses prestataires (dont PayPal et Google) reçoivent alors ton adresse IP et peuvent déposer leurs propres cookies, selon leurs politiques. L’adresse de ta page ne leur est pas transmise. Stripe dépose ses propres cookies sur sa page de paiement. Les lecteurs YouTube (version « sans cookie ») et Spotify ne sont chargés que si le visiteur clique sur « Écouter » : Google ou Spotify reçoivent alors son adresse IP et peuvent déposer leurs propres traceurs, selon leurs politiques.</p>
 <h2>Sous-traitants</h2>
 <ul>
 <li>Cloudflare, Inc. (hébergement et stockage) — données susceptibles d’être traitées aux États-Unis, encadrées par le Data Privacy Framework et des clauses contractuelles types.</li>

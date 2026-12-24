@@ -1,6 +1,7 @@
 import { findPage, idbDel } from './storage.js';
 import { inviteLink, inviteText } from './invite.js';
 import { SOURCES } from './occasions.js';
+import { DONATE_PANEL } from './launch.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -64,6 +65,7 @@ async function main() {
 
   setupSend(url, mine);
   setupSource();
+  setupDonation();
 
   $('copy-btn').onclick = async () => {
     try { await navigator.clipboard.writeText(url); $('copy-btn').textContent = 'Copié ✓'; } catch { $('page-url').select(); }
@@ -76,6 +78,22 @@ async function main() {
     a.download = `qr-code-${id}.svg`;
     a.click();
   };
+}
+
+// Formulaire de don Ko-fi, ouvert une fois par page juste après la publication. On peut le passer, puis le rouvrir plus bas.
+function setupDonation() {
+  const dlg = $('don-dialog');
+  if (!dlg) return;
+  const open = () => {
+    if (!$('don-frame').src) $('don-frame').src = DONATE_PANEL; // rien n'est chargé depuis Ko-fi avant l'ouverture
+    dlg.showModal();
+  };
+  $('don-skip').onclick = () => dlg.close();
+  $('don-open').onclick = open;
+  if (sessionId !== 'gratuit') return;
+  const KEY = 'upt:don';
+  try { if (localStorage.getItem(KEY) === id) return; localStorage.setItem(KEY, id); } catch { /* stockage bloqué : on propose quand même */ }
+  open();
 }
 
 // Question en un clic, posée une seule fois par appareil.

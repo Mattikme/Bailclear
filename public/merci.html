@@ -37,6 +37,13 @@
   </nav>
 </div></header>
 <main class="wrap narrow thanks">
+  <dialog id="don-dialog" aria-labelledby="don-title">
+    <h2 id="don-title" tabindex="-1" autofocus>Ta page est en ligne !</h2>
+    <p>Si le site t’a plu, tu peux faire un don du montant que tu veux. C’est facultatif.</p>
+    <iframe id="don-frame" title="Faire un don sur Ko-fi"></iframe>
+    <button class="btn ghost" id="don-skip" type="button">Passer et voir mon lien</button>
+    <p class="send-sub">Rien ne s’affiche ? <a href="https://ko-fi.com/matthieugth" target="_blank" rel="noopener noreferrer">Ouvrir Ko-fi</a></p>
+  </dialog>
   <p class="notice" id="status" role="status">Un instant…</p>
   <div id="done" hidden>
     <h1>Ta page est en ligne</h1>
@@ -75,6 +82,11 @@
         <button class="btn ghost" id="share-btn" type="button" hidden>Autres applis…</button>
       </div>
       <p class="send-sub">Astuce : sur WhatsApp et Messenger, le lien s’affiche avec un aperçu « Quelqu’un t’a préparé une surprise 💌 », sans rien dévoiler.</p>
+    </section>
+    <section class="send-box don-box" aria-labelledby="don-box-title">
+      <h2 id="don-box-title">💛 Soutenir le site</h2>
+      <p class="send-sub">Ta page est gratuite. Si le site t’a plu, tu peux faire un don. C’est facultatif.</p>
+      <p><button class="btn" id="don-open" type="button">Faire un don</button></p>
     </section>
     <section class="video-box" id="video-box" hidden aria-labelledby="video-title">
       <h2 id="video-title">La vidéo souvenir</h2>

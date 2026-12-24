@@ -15,6 +15,10 @@ Site de **pages cadeaux personnalisées** : lettre, photos, frise de souvenirs, 
 4. Un lien secret `/creer?edit=<id>#t=<jeton>` permet de modifier ou supprimer la page. Seule l'empreinte SHA-256 du jeton est stockée.
 5. Chaque page a un bouton « Signaler », traité dans la console `/admin`.
 
+## Gratuit ou payant
+
+`FREE_MODE` (`public/assets/js/launch.js`) choisit le mode du site. À `true`, chaque personne crée une page gratuite (limite par appareil, vérifiée dans le navigateur), un code cadeau permet d'en créer d'autres, et `/merci` propose un don facultatif sur Ko-fi (`DONATE_URL`). À `false`, les pages sont payantes via Stripe. Après un changement : `npm run build`, puis redéployer.
+
 ## Codes cadeaux
 
 Un code cadeau publie une page sans paiement, options premium comprises. Il s'active en haut de `/creer` ou au moment de publier, ou arrive par lien : `/creer?code=MONCODE`.

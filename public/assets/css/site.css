@@ -200,6 +200,13 @@ dialog h2 { margin-top: 0; }
 .send-box textarea { min-height: 120px; }
 .send-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
 .send-wa { background: #1f9d55; }
+#don-dialog { text-align: center; max-width: 440px; padding: 18px; }
+#don-dialog[open] { display: flex; flex-direction: column; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+#don-dialog h2 { margin: 0 0 4px; outline: 0; }
+#don-dialog p { margin: 0 0 10px; }
+#don-dialog .send-sub { margin: 8px 0 0; }
+#don-frame { flex: 1 1 600px; min-height: 260px; width: 100%; border: 0; border-radius: 14px; background: var(--soft); margin-bottom: 12px; }
+.don-box { background: var(--soft); border-color: var(--accent); text-align: center; }
 .time-row { display: flex; align-items: center; gap: 8px; }
 .time-row input { width: 84px; text-align: center; }
 .time-row span { color: var(--muted); font-weight: 600; }

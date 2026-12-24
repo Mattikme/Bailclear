@@ -4,17 +4,12 @@ Compte environ une demi-journée de démarches et 1 à 2 heures de configuration
 
 ---
 
-## 0. Phase de lancement gratuite (jusqu'au 30 novembre 2026)
+## 0. Site gratuit, avec dons facultatifs (mode actuel)
 
-- Jusqu'au 30/11/2026 inclus, la publication est **gratuite**, sans paiement : un bandeau l'annonce en haut du site. Le 1er décembre à 00 h 00 (heure de Paris), le site repasse **automatiquement** au payant.
-- **Pas besoin d'entreprise** tant que rien n'est vendu. Les mentions légales présentent alors le site comme édité par un particulier : il suffit de remplir `editor.name` et `contactEmail` dans `site.config.json`, en laissant `siret` vide.
-- **Avant le 1er décembre**, il faut :
-  - avoir le SIRET ;
-  - avoir rempli tout `site.config.json` (SIRET, adresse, téléphone, médiateur) ;
-  - avoir branché Stripe.
-  Sinon, le bouton affiche « le paiement n'est pas encore ouvert ».
-- **Changer la date** : modifie `FREE_UNTIL` et `FREE_UNTIL_LABEL` dans `public/assets/js/launch.js`, puis redéploie.
-- **Une page gratuite par appareil** (téléphone ou navigateur) : volontairement souple, plusieurs personnes d'une même famille peuvent en profiter depuis leurs propres téléphones. Changer de navigateur permet de contourner la limite ; c'est accepté pour une offre de lancement.
+- Depuis le 24/12/2026, chaque personne peut créer **une page gratuite**, sans paiement. Un code cadeau permet d'en créer d'autres (voir le README). Après la publication, une fenêtre affiche le formulaire de don facultatif de Ko-fi (`DONATE_URL` dans `public/assets/js/launch.js`).
+- **Pas de vente** : les mentions légales présentent le site comme édité par un particulier. Il suffit de remplir `editor.name` et `contactEmail` dans `site.config.json`, en laissant `siret` vide.
+- **Pour passer au payant** : avoir le SIRET, remplir tout `site.config.json` (SIRET, adresse, téléphone, médiateur), brancher Stripe, mettre `FREE_MODE` à `false` dans `public/assets/js/launch.js`, lancer `npm run build`, puis redéployer. Sans Stripe, le bouton affiche « le paiement n'est pas encore ouvert ».
+- **Une page gratuite par appareil** (téléphone ou navigateur) : volontairement souple, plusieurs personnes d'une même famille peuvent en profiter depuis leurs propres téléphones. Changer de navigateur permet de contourner la limite ; c'est accepté tant que le site est gratuit.
 - **Anti-abus** : 4 pages et 40 photos par minute et par adresse IP au maximum. Le plan gratuit de Cloudflare permet environ 40 à 80 pages par jour.
 
 ## 0 bis. Statistiques de visites

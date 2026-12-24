@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { validateContent, ValidationError, imageType, musicEmbed } from '../lib/validate.js';
 import { verifyWebhook, buildCheckoutParams } from '../lib/stripe.js';
 import { hmacSha256Hex, randomId, ID_RE, safeEqual } from '../lib/crypto.js';
+import { FREE_MODE, DONATE_URL } from '../public/assets/js/launch.js';
 import { PRICE_CENTS, PRICE_LABEL, PREMIUM_LABEL, MAX_PHOTOS, priceFor } from '../lib/config.js';
 import { normalizeAnswer, daysSince } from '../public/assets/js/render.js';
 
@@ -99,6 +100,11 @@ test('le prix affiché dans les pages correspond au prix facturé', () => {
   const dir = new URL('../public/', import.meta.url);
   for (const f of ['index.html', 'creer.html', 'cgv.html', 'saint-valentin.html']) {
     const html = readFileSync(new URL(f, dir), 'utf8');
+    if (FREE_MODE && f !== 'cgv.html') {
+      // Site gratuit : aucun prix ni promesse de remboursement là où on crée sa page (hors textes masqués du mode payant).
+      assert.doesNotMatch(html.replace(/<(p|div)[^>]*class="[^"]*pay-only[\s\S]*?<\/\1>/g, ''), /\d,\d{2} €|remboursé|avant de payer/, f);
+      continue;
+    }
     assert.ok(html.includes(PRICE_LABEL), `${f} doit afficher ${PRICE_LABEL}`);
     const others = [...html.matchAll(/(\d+,\d{2}) €/g)].map((m) => m[1] + ' €').filter((x) => x !== PRICE_LABEL && x !== PREMIUM_LABEL);
     assert.deepEqual(others, [], `${f} contient un autre prix`);
@@ -145,11 +151,18 @@ test('moment de départ de la musique', async () => {
   assert.equal(validateContent({ ...base, musicStart: 65 }).musicStart, 0);
 });
 
-test('offre de lancement gratuite jusqu’au 30 novembre inclus (heure de Paris)', async () => {
-  const { freeLaunch } = await import('../lib/config.js');
-  assert.equal(freeLaunch({}, Date.parse('2026-11-30T23:59:00+01:00')), true);
-  assert.equal(freeLaunch({}, Date.parse('2026-12-01T00:00:00+01:00')), false);
-  assert.equal(freeLaunch({ FREE_UNTIL: '2026-12-15T00:00:00+01:00' }, Date.parse('2026-12-05T12:00:00+01:00')), true);
+test('site gratuit : publication sans code, et un code à plusieurs pages est décompté', async () => {
+  const { onRequestPost } = await import('../functions/api/pages/index.js');
+  const store = new Map([['gift:TEST-CODE-3', JSON.stringify({ max: 3, used: 0 })]]);
+  const env = { FREE_MODE: 'true', PAGES_KV: {
+    get: async (k, o) => { const v = store.get(k); return v === undefined ? null : o && o.type === 'json' ? JSON.parse(v) : v; },
+    put: async (k, v) => { store.set(k, v); },
+  } };
+  const create = async (giftCode) => (await onRequestPost({ env, request: new Request('https://x.fr/api/pages', { method: 'POST', body: JSON.stringify({ content: base, consent: { terms: true }, giftCode }) }) })).status;
+  assert.equal(await create(), 201);
+  assert.equal(JSON.parse(store.get('gift:TEST-CODE-3')).used, 0);
+  assert.deepEqual([await create('TEST-CODE-3'), await create('TEST-CODE-3'), await create('TEST-CODE-3'), await create('TEST-CODE-3')], [201, 201, 201, 403]);
+  assert.equal(new URL(DONATE_URL).hostname, 'ko-fi.com');
 });
 
 test('compteur de visites : chemins, robots et jour à Paris', async () => {
@@ -249,11 +262,11 @@ test('référencement : titre et description uniques, un seul h1, canonique, JSO
   assert.ok(paths.includes('/idees/lettre-d-amour'));
 });
 
-test('code cadeau : page offerte une seule fois, refus sinon, paiement toujours fermé sans code', async () => {
+test('code cadeau (site payant) : page offerte une seule fois, refus sinon, paiement fermé sans code', async () => {
   const { onRequestPost } = await import('../functions/api/pages/index.js');
   const { onRequestGet } = await import('../functions/api/gift.js');
   const store = new Map([['gift:TEST-CODE-1', JSON.stringify({ max: 1, used: 0 })]]);
-  const env = { FREE_UNTIL: '2020-01-01', PAGES_KV: {
+  const env = { FREE_MODE: 'false', PAGES_KV: {
     get: async (k, o) => { const v = store.get(k); return v === undefined ? null : o && o.type === 'json' ? JSON.parse(v) : v; },
     put: async (k, v) => { store.set(k, v); },
   } };

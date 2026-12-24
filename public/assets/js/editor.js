@@ -1,17 +1,16 @@
 import { OCCASIONS, THEMES, getOccasion } from './occasions.js';
 import { musicEmbed, sha256Hex, normalizeAnswer, startFromUrl } from './render.js';
 import { idbGet, idbSet, idbDel, listPages, rememberPage } from './storage.js';
-import { isFreeLaunch, FREE_UNTIL_LABEL } from './launch.js';
+import { FREE_MODE } from './launch.js';
 import { LIMITS } from './limits.js';
 import { inviteLink, inviteText } from './invite.js';
 import { LANGS, t } from './i18n.js';
 import { priceFor, BASE_LABEL, PREMIUM_LABEL } from './pricing.js';
 
-const LAUNCH = isFreeLaunch();
 const GIFT_KEY = 'upt:gift';
 let gift = ''; // code cadeau accepté par le serveur
 let giftPage = null; // page offerte déjà créée : si un envoi échoue, le nouvel essai la complète sans redemander le code
-const isFree = () => LAUNCH || Boolean(gift);
+const isFree = () => FREE_MODE || Boolean(gift);
 
 const MAX_PHOTOS = 10;
 const $ = (id) => document.getElementById(id);
@@ -70,10 +69,7 @@ function updatePrice() {
     line.textContent = 'Offerte avec ton code cadeau';
     return;
   }
-  if (LAUNCH) {
-    line.textContent = p.premium.length ? `Options premium offertes pendant le lancement (ensuite ${PREMIUM_LABEL})` : '';
-    return;
-  }
+  if (FREE_MODE) { line.textContent = ''; return; }
   line.textContent = p.premium.length ? `${p.label} avec ${p.premium.join(', ')}` : `${p.label}`;
   if (serverStatus !== 'paid') {
     if (!isEdit) $('publish-btn').textContent = `Publier — ${p.label}`;
@@ -647,6 +643,14 @@ function renderRecap() {
   $('pub-warn').textContent = warn.length ? `⚠️ À vérifier : ${warn.join(', ')}.` : '';
 }
 
+// Site gratuit : une page par personne. Renvoie celle déjà créée sur cet appareil, sauf si un code en offre une autre.
+function freePageUsed() {
+  if (!FREE_MODE || gift || isEdit) return null;
+  try { if (localStorage.getItem('upt:owner') === '1') return null; } catch { /* stockage indisponible */ }
+  return listPages().find((x) => x.free && !x.gift) || null;
+}
+const freeUsedMsg = (p) => `Tu as déjà créé ta page gratuite (« ${p.title || 'ta page'} »). Tu peux la modifier autant que tu veux depuis « Tes pages », en haut. Pour en créer une autre, il te faut un code cadeau.`;
+
 // Affiche les textes « gratuit » ou « payant » du bouton et de la fenêtre de publication.
 function renderFree() {
   const free = isFree();
@@ -655,12 +659,11 @@ function renderFree() {
   document.querySelectorAll('.pay-only').forEach((x) => { x.hidden = free; });
   $('gift-info').hidden = !gift;
   $('gift-name').textContent = gift;
-  $('gift-top').hidden = free || isEdit;
+  $('gift-top').hidden = Boolean(gift) || isEdit;
+  const used = freePageUsed();
+  if (used) $('gift-top').querySelector('.help').textContent = freeUsedMsg(used);
   if (free && !isEdit) $('publish-btn').textContent = 'Publier gratuitement';
-  if (LAUNCH) {
-    $('free-info').hidden = false;
-    $('free-info').querySelector('span').textContent = FREE_UNTIL_LABEL;
-  }
+  $('free-info').hidden = !FREE_MODE || Boolean(gift);
   document.querySelectorAll('[data-premium]').forEach((b) => {
     b.textContent = free ? 'premium · offert' : `premium · ${PREMIUM_LABEL}`;
     b.title = `Avec cette option, la page passe de ${BASE_LABEL} à ${PREMIUM_LABEL}${free ? ' (offert)' : ''}.`;
@@ -682,7 +685,7 @@ function forgetGift() {
 
 // Code reçu par lien (/creer?code=…), retrouvé sur l'appareil, ou saisi (en haut de la page ou au moment de publier).
 async function setupGift(sync) {
-  if (LAUNCH || isEdit) return;
+  if (isEdit) return;
   const boxes = [...document.querySelectorAll('[data-gift]')];
   for (const box of boxes) {
     const input = box.querySelector('input'), btn = box.querySelector('button'), out = box.querySelector('.help');
@@ -728,13 +731,8 @@ function setupPublish() {
     notice('');
     if (!checkReady()) return;
     if (isEdit) return saveEdit();
-    let owner = false;
-    try { owner = localStorage.getItem('upt:owner') === '1'; } catch { /* stockage indisponible */ }
-    const already = LAUNCH && !owner && listPages().find((x) => x.free);
-    if (already) {
-      notice(`Offre de lancement : une page gratuite par personne, et tu as déjà créé la tienne (« ${already.title || 'ta page'} »). Tu peux la modifier autant que tu veux depuis « Tes pages » en haut de cette page. Les pages suivantes seront à 9,90 € à partir du 1er décembre.`, 'error');
-      return;
-    }
+    const used = freePageUsed();
+    if (used) { notice(freeUsedMsg(used), 'error'); return; }
     renderRecap();
     $('pub-check').hidden = false;
     $('pub-final').hidden = true;
@@ -755,7 +753,7 @@ function setupPublish() {
       });
       if (gift) { giftPage = created; forgetGift(); }
       const { id, token } = created;
-      rememberPage({ id, token, title: state.title, to: state.to, createdAt: Date.now(), free: Boolean(created.free) });
+      rememberPage({ id, token, title: state.title, to: state.to, createdAt: Date.now(), free: Boolean(created.free), gift: Boolean(gift) });
       await uploadPhotos(id, token, progress);
       if (voiceBlob) { progress('Envoi du message vocal…'); await uploadVoice(id, token); }
       if (created.free) { dirty = false; location.href = `/merci?id=${id}&session_id=gratuit`; return; }

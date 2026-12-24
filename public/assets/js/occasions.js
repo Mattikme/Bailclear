@@ -33,7 +33,7 @@ export const OCCASIONS = [
       'Offre la page au moment du dîner : montre le QR code sur une carte ou envoie le lien à minuit pile.',
     ],
     faq: [
-      ['Est-ce que je peux l’offrir à la dernière minute ?', 'Oui. La page est en ligne dès le paiement validé : tu reçois un lien et un QR code à imprimer ou à envoyer.'],
+      ['Est-ce que je peux l’offrir à la dernière minute ?', 'Oui. La page est en ligne dès que tu la publies : tu reçois un lien et un QR code à imprimer ou à envoyer.'],
       ['Est-ce qu’on verra que c’est payant ?', 'Non. La page ne montre ni prix ni publicité, seulement une petite mention discrète en bas de page.'],
     ],
   },
@@ -101,7 +101,7 @@ export const OCCASIONS = [
       'Fais participer frères et sœurs : chacun ajoute sa raison dans la liste « Merci maman, pour… ».',
     ],
     faq: [
-      ['Ma mère n’est pas à l’aise avec Internet, comment lui offrir ?', 'Imprime la carte avec le QR code (fournie après paiement) : il suffit de la scanner avec l’appareil photo du téléphone.'],
+      ['Ma mère n’est pas à l’aise avec Internet, comment lui offrir ?', 'Imprime la carte avec le QR code (fournie après la publication) : il suffit de la scanner avec l’appareil photo du téléphone.'],
     ],
   },
   {
@@ -145,7 +145,7 @@ export const OCCASIONS = [
     letterIdeas: ['Cette année a été…', 'Mon plus beau cadeau, c’est…'],
     reasonIdeas: ['Nos vacances d’été', 'Tes encouragements', 'Nos soirées jeux', 'Ton soutien dans les moments durs'],
     tips: ['Fais une frise « mois par mois » de l’année écoulée.', 'Imprime la carte QR et glisse-la dans une boule de Noël ou sous le sapin.'],
-    faq: [['Puis-je l’offrir le 24 au soir ?', 'Oui, la page est disponible immédiatement après le paiement.']],
+    faq: [['Puis-je l’offrir le 24 au soir ?', 'Oui, la page est disponible dès que tu la publies.']],
   },
   {
     id: 'demande', cta: 'Créer ma page de demande', label: 'Demande (mariage, témoin, parrain…)', emoji: '💍', theme: 'or',
