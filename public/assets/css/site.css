@@ -144,6 +144,8 @@ textarea.letter-input { min-height: 220px; font-family: var(--serif); font-size:
 .notice { border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; background: var(--soft); }
 .notice.error { background: #fde2e1; color: #7a1d17; }
 .notice.ok { background: #dff3e8; color: #14583a; }
+#gift-on p { margin: 0 0 10px; }
+#gift-on .btn { color: inherit; border-color: currentColor; }
 
 dialog { border: 0; border-radius: 20px; padding: 24px; width: min(520px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); }
 dialog::backdrop { background: rgba(20,10,15,.55); }

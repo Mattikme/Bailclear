@@ -660,6 +660,8 @@ function renderFree() {
   $('gift-info').hidden = !gift;
   $('gift-name').textContent = gift;
   $('gift-top').hidden = Boolean(gift) || isEdit;
+  $('gift-on').hidden = !gift || isEdit;
+  $('gift-on-name').textContent = gift;
   const used = freePageUsed();
   if (used) $('gift-top').querySelector('.help').textContent = freeUsedMsg(used);
   if (free && !isEdit) $('publish-btn').textContent = 'Publier gratuitement';
@@ -676,11 +678,20 @@ async function applyGift(raw) {
   gift = code;
   try { localStorage.setItem(GIFT_KEY, code); } catch { /* stockage indisponible */ }
   renderFree();
-  if (!$('publish-dialog').open) notice(`Code ${code} activé : ta page est offerte, toutes options comprises.`, 'ok');
 }
 
 function forgetGift() {
   try { localStorage.removeItem(GIFT_KEY); } catch { /* stockage indisponible */ }
+}
+
+// « Retirer ce code » : l'appareil l'oublie, l'adresse aussi (sinon il reviendrait au rechargement), et la case réapparaît.
+function removeGift() {
+  gift = '';
+  forgetGift();
+  history.replaceState(null, '', location.pathname);
+  document.querySelectorAll('[data-gift] input').forEach((x) => { x.value = ''; });
+  renderFree();
+  $('gift-code-top').focus();
 }
 
 // Code reçu par lien (/creer?code=…), retrouvé sur l'appareil, ou saisi (en haut de la page ou au moment de publier).
@@ -696,6 +707,7 @@ async function setupGift(sync) {
     };
     input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } };
   }
+  $('gift-remove').onclick = () => { removeGift(); sync(); };
   const fromLink = params.get('code');
   let saved = '';
   try { saved = localStorage.getItem(GIFT_KEY) || ''; } catch { /* stockage indisponible */ }
@@ -751,7 +763,7 @@ function setupPublish() {
         method: 'POST', headers,
         body: JSON.stringify({ content, consent: { terms: true, waiver: !isFree() }, giftCode: gift || undefined }),
       });
-      if (gift) { giftPage = created; forgetGift(); }
+      if (gift) { giftPage = created; forgetGift(); $('gift-remove').hidden = true; }
       const { id, token } = created;
       rememberPage({ id, token, title: state.title, to: state.to, createdAt: Date.now(), free: Boolean(created.free), gift: Boolean(gift) });
       await uploadPhotos(id, token, progress);
