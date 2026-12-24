@@ -7,7 +7,11 @@ import { inviteLink, inviteText } from './invite.js';
 import { LANGS, t } from './i18n.js';
 import { priceFor, BASE_LABEL, PREMIUM_LABEL } from './pricing.js';
 
-const FREE = isFreeLaunch();
+const LAUNCH = isFreeLaunch();
+const GIFT_KEY = 'upt:gift';
+let gift = ''; // code cadeau accepté par le serveur
+let giftPage = null; // page offerte déjà créée : si un envoi échoue, le nouvel essai la complète sans redemander le code
+const isFree = () => LAUNCH || Boolean(gift);
 
 const MAX_PHOTOS = 10;
 const $ = (id) => document.getElementById(id);
@@ -62,7 +66,11 @@ let saveTimer;
 function updatePrice() {
   const p = priceFor(state);
   const line = $('price-line');
-  if (FREE) {
+  if (gift) {
+    line.textContent = 'Offerte avec ton code cadeau';
+    return;
+  }
+  if (LAUNCH) {
     line.textContent = p.premium.length ? `Options premium offertes pendant le lancement (ensuite ${PREMIUM_LABEL})` : '';
     return;
   }
@@ -639,25 +647,68 @@ function renderRecap() {
   $('pub-warn').textContent = warn.length ? `⚠️ À vérifier : ${warn.join(', ')}.` : '';
 }
 
-function setupPublish() {
-  const dlg = $('publish-dialog');
-  const confirmBtn = $('publish-confirm');
-  const terms = $('c-terms'), waiver = $('c-waiver');
-  if (FREE) {
-    $('publish-btn').textContent = 'Publier gratuitement';
-    confirmBtn.textContent = 'Publier ma page';
-    waiver.closest('label').hidden = true;
-    document.querySelectorAll('.pay-only').forEach((x) => { x.hidden = true; });
+// Affiche les textes « gratuit » ou « payant » du bouton et de la fenêtre de publication.
+function renderFree() {
+  const free = isFree();
+  $('publish-confirm').textContent = free ? 'Publier ma page' : `Payer ${BASE_LABEL}`;
+  $('c-waiver').closest('label').hidden = free;
+  document.querySelectorAll('.pay-only').forEach((x) => { x.hidden = free; });
+  $('gift-info').hidden = !gift;
+  if (free && !isEdit) $('publish-btn').textContent = 'Publier gratuitement';
+  if (LAUNCH) {
     $('free-info').hidden = false;
     $('free-info').querySelector('span').textContent = FREE_UNTIL_LABEL;
   }
   document.querySelectorAll('[data-premium]').forEach((b) => {
-    b.textContent = FREE ? 'premium · offert' : `premium · ${PREMIUM_LABEL}`;
-    b.title = `Avec cette option, la page passe de ${BASE_LABEL} à ${PREMIUM_LABEL}${FREE ? ' (offert pendant le lancement)' : ''}.`;
+    b.textContent = free ? 'premium · offert' : `premium · ${PREMIUM_LABEL}`;
+    b.title = `Avec cette option, la page passe de ${BASE_LABEL} à ${PREMIUM_LABEL}${free ? ' (offert)' : ''}.`;
   });
   updatePrice();
-  const sync = () => { confirmBtn.disabled = !(terms.checked && (FREE || waiver.checked)); };
+}
+
+async function applyGift(raw) {
+  const { code } = await api(`/api/gift?code=${encodeURIComponent(raw)}`);
+  gift = code;
+  try { localStorage.setItem(GIFT_KEY, code); } catch { /* stockage indisponible */ }
+  renderFree();
+}
+
+function forgetGift() {
+  try { localStorage.removeItem(GIFT_KEY); } catch { /* stockage indisponible */ }
+}
+
+// Code reçu par lien (/creer?code=…), retrouvé sur l'appareil, ou saisi dans la fenêtre de publication.
+async function setupGift(sync) {
+  if (LAUNCH || isEdit) return;
+  const input = $('gift-code'), out = $('gift-msg');
+  $('gift-apply').onclick = async () => {
+    out.textContent = '';
+    if (!input.value.trim()) { input.focus(); return; }
+    try { await applyGift(input.value); sync(); } catch (e) { out.textContent = e.message; }
+  };
+  input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('gift-apply').click(); } };
+  const fromLink = params.get('code');
+  let saved = '';
+  try { saved = localStorage.getItem(GIFT_KEY) || ''; } catch { /* stockage indisponible */ }
+  if (!fromLink && !saved) return;
+  try {
+    await applyGift(fromLink || saved);
+    sync();
+    notice('Code cadeau accepté : ta page est offerte, toutes options comprises.', 'ok');
+  } catch (e) {
+    input.value = fromLink || saved;
+    if (fromLink) notice(e.message, 'error');
+  }
+}
+
+function setupPublish() {
+  const dlg = $('publish-dialog');
+  const confirmBtn = $('publish-confirm');
+  const terms = $('c-terms'), waiver = $('c-waiver');
+  renderFree();
+  const sync = () => { confirmBtn.disabled = !(terms.checked && (isFree() || waiver.checked)); };
   terms.onchange = sync; waiver.onchange = sync; sync();
+  setupGift(sync);
   $('publish-cancel').onclick = () => dlg.close();
   $('pub-edit').onclick = () => dlg.close();
   $('pub-preview').onclick = () => {
@@ -674,7 +725,7 @@ function setupPublish() {
     if (isEdit) return saveEdit();
     let owner = false;
     try { owner = localStorage.getItem('upt:owner') === '1'; } catch { /* stockage indisponible */ }
-    const already = FREE && !owner && listPages().find((x) => x.free);
+    const already = LAUNCH && !owner && listPages().find((x) => x.free);
     if (already) {
       notice(`Offre de lancement : une page gratuite par personne, et tu as déjà créé la tienne (« ${already.title || 'ta page'} »). Tu peux la modifier autant que tu veux depuis « Tes pages » en haut de cette page. Les pages suivantes seront à 9,90 € à partir du 1er décembre.`, 'error');
       return;
@@ -691,10 +742,13 @@ function setupPublish() {
     try {
       progress('Envoi de ta page…');
       const content = await serverContent();
-      const created = await api('/api/pages', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ content, consent: { terms: true, waiver: !FREE } }),
+      const headers = { 'content-type': 'application/json' };
+      if (giftPage) await api(`/api/pages/${giftPage.id}`, { method: 'PUT', headers, body: JSON.stringify({ content }) }, giftPage.token);
+      const created = giftPage || await api('/api/pages', {
+        method: 'POST', headers,
+        body: JSON.stringify({ content, consent: { terms: true, waiver: !isFree() }, giftCode: gift || undefined }),
       });
+      if (gift) { giftPage = created; forgetGift(); }
       const { id, token } = created;
       rememberPage({ id, token, title: state.title, to: state.to, createdAt: Date.now(), free: Boolean(created.free) });
       await uploadPhotos(id, token, progress);

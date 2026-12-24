@@ -191,6 +191,12 @@
   <h2>Publier ta page</h2>
   <p id="free-info" hidden><strong>Offre de lancement</strong> : jusqu’au <span></span>, ta page est publiée <strong>gratuitement</strong>, sans paiement. Elle est hébergée 2 ans et modifiable quand tu veux. Toutes les options, même premium, sont offertes.</p>
   <p class="pay-only" id="pay-info">Ta page sera en ligne <strong>immédiatement après le paiement</strong> de <strong>4,90 €</strong> (TVA non applicable, art. 293 B du CGI), hébergée 2 ans et modifiable gratuitement.</p>
+  <p id="gift-info" hidden><strong>Code cadeau accepté</strong> : ta page est publiée <strong>gratuitement</strong>, sans paiement. Elle est hébergée 2 ans et modifiable quand tu veux. Toutes les options, même premium, sont offertes.</p>
+  <div class="field pay-only">
+    <label for="gift-code">Tu as un code cadeau ?</label>
+    <div class="gift-row"><input type="text" id="gift-code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="btn small ghost" id="gift-apply">Appliquer</button></div>
+    <p class="help" id="gift-msg" role="status"></p>
+  </div>
   <label class="check"><input type="checkbox" id="c-terms"><span>J’ai lu et j’accepte les <a href="/cgv" target="_blank">conditions générales</a> et les <a href="/regles-de-contenu" target="_blank">règles de contenu</a>, et je confirme avoir le droit de publier ces photos et textes.</span></label>
   <label class="check"><input type="checkbox" id="c-waiver"><span>Je demande la mise en ligne immédiate de ma page et je reconnais <strong>perdre mon droit de rétractation</strong> dès qu’elle est fournie (art. L221-28 13° du Code de la consommation).</span></label>
   <p class="pay-only" style="font-size:14px;margin:0">Paiement sécurisé par Stripe : carte bancaire, Apple Pay, Google Pay. Ta page reste modifiable gratuitement après le paiement, et tu es <strong>satisfait ou remboursé pendant 14 jours</strong>.</p>

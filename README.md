@@ -15,6 +15,11 @@ Site de **pages cadeaux personnalisées** : lettre, photos, frise de souvenirs, 
 4. Un lien secret `/creer?edit=<id>#t=<jeton>` permet de modifier ou supprimer la page. Seule l'empreinte SHA-256 du jeton est stockée.
 5. Chaque page a un bouton « Signaler », traité dans la console `/admin`.
 
+## Codes cadeaux
+
+Un code cadeau publie une page sans paiement, options premium comprises. Il se saisit au moment de publier, ou arrive par lien : `/creer?code=MONCODE`.
+Pour en créer un, ajoute dans le KV `PAGES_KV` la clé `gift:MONCODE` (8 à 40 caractères : majuscules, chiffres, tirets) avec la valeur `{"max":1,"used":0}`. `max` est le nombre de pages offertes. Ne mets jamais un vrai code dans ce dépôt : il est public.
+
 ## Architecture
 
 ```

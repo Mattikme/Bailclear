@@ -238,3 +238,35 @@ test('référencement : titre et description uniques, un seul h1, canonique, JSO
   }
   assert.ok(paths.includes('/idees/lettre-d-amour'));
 });
+
+test('code cadeau : page offerte une seule fois, refus sinon, paiement toujours fermé sans code', async () => {
+  const { onRequestPost } = await import('../functions/api/pages/index.js');
+  const { onRequestGet } = await import('../functions/api/gift.js');
+  const store = new Map([['gift:TEST-CODE-1', JSON.stringify({ max: 1, used: 0 })]]);
+  const env = { FREE_UNTIL: '2020-01-01', PAGES_KV: {
+    get: async (k, o) => { const v = store.get(k); return v === undefined ? null : o && o.type === 'json' ? JSON.parse(v) : v; },
+    put: async (k, v) => { store.set(k, v); },
+  } };
+  const check = (code) => onRequestGet({ env, request: new Request(`https://x.fr/api/gift?code=${encodeURIComponent(code)}`) });
+  const create = (giftCode, consent = { terms: true, waiver: false }) => onRequestPost({ env, request: new Request('https://x.fr/api/pages', { method: 'POST', body: JSON.stringify({ content: base, consent, giftCode }) }) });
+
+  assert.equal((await create()).status, 503); // sans code : paiement fermé
+  assert.equal((await create('MAUVAIS-CODE')).status, 403);
+  assert.equal((await check('MAUVAIS-CODE')).status, 404);
+  assert.equal((await check('gift:x')).status, 404);
+  assert.equal((await check(' test-code-1 ')).status, 200); // minuscules et espaces acceptés
+  assert.equal((await create('TEST-CODE-1', { terms: false })).status, 400);
+  assert.equal(JSON.parse(store.get('gift:TEST-CODE-1')).used, 0); // vérifier ou échouer ne consomme pas le code
+
+  const res = await create('test-code-1');
+  assert.equal(res.status, 201);
+  const { id, free } = await res.json();
+  assert.equal(free, true);
+  const page = JSON.parse(store.get(`page:${id}`));
+  assert.equal(page.status, 'paid');
+  assert.equal(page.gift, 'TEST-CODE-1');
+  assert.ok(page.expiresAt > Date.now() / 1000 + 700 * 86400);
+  assert.deepEqual(JSON.parse(store.get('gift:TEST-CODE-1')), { max: 1, used: 1, pages: [id] });
+  assert.equal((await check('TEST-CODE-1')).status, 404);
+  assert.equal((await create('TEST-CODE-1')).status, 403);
+});

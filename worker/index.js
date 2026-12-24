@@ -4,6 +4,7 @@ import * as pagesIndex from '../functions/api/pages/index.js';
 import * as pagesId from '../functions/api/pages/[id].js';
 import * as photos from '../functions/api/photos/[id]/[n].js';
 import * as checkout from '../functions/api/checkout.js';
+import * as gift from '../functions/api/gift.js';
 import * as confirm from '../functions/api/confirm.js';
 import * as webhook from '../functions/api/stripe-webhook.js';
 import * as report from '../functions/api/report.js';
@@ -21,6 +22,7 @@ const ROUTES = [
   [/^\/api\/pages\/([^/]+)$/, pagesId, ['id']],
   [/^\/api\/photos\/([^/]+)\/([^/]+)$/, photos, ['id', 'n']],
   [/^\/api\/checkout$/, checkout, []],
+  [/^\/api\/gift$/, gift, []],
   [/^\/api\/confirm$/, confirm, []],
   [/^\/api\/stripe-webhook$/, webhook, []],
   [/^\/api\/report$/, report, []],
